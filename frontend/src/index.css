@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #fdfbf7;
+    color: #000000;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-weight: 800;
+    color: #000000;
+    letter-spacing: -0.025em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* Neo-Brutalist Command Stage Background with 32px radial dot matrix */
+.stage-3d {
+  background-color: #fdfbf7;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.09) 2px, transparent 2px);
+  background-size: 32px 32px;
+  min-height: 100vh;
+}
+
+/* 3D Elevated Card: Realistic Multi-Layer Depth, Micro-Bevels & Ambient Occlusion */
+.card-3d {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 
+    0 1px 2px 0 rgba(15, 23, 42, 0.03),
+    0 4px 10px -2px rgba(15, 23, 42, 0.04),
+    0 12px 24px -4px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(241, 245, 249, 0.8);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.2s ease;
+  position: relative;
+}
+
+.card-3d:hover {
+  transform: translateY(-2px);
+  border-color: rgba(203, 213, 225, 0.95);
+  box-shadow: 
+    0 2px 4px 0 rgba(15, 23, 42, 0.04),
+    0 8px 18px -2px rgba(15, 23, 42, 0.06),
+    0 20px 36px -6px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* 3D Tactile Push Button: Physical Press Feedback */
+.btn-3d {
+  position: relative;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-3d:active {
+  transform: translateY(1.5px) !important;
+}
+
+/* Primary Cyber Cobalt Button */
+.btn-3d-primary {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1px solid #1e40af;
+  box-shadow: 
+    0 3px 8px rgba(37, 99, 235, 0.28),
+    0 1px 2px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+}
+.btn-3d-primary:hover {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn-3d-primary:active {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2), inset 0 2px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Danger Ruby Button */
+.btn-3d-danger {
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  border: 1px solid #b91c1c;
+  box-shadow: 
+    0 3px 8px rgba(239, 68, 68, 0.28),
+    0 1px 2px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+}
+.btn-3d-danger:hover {
+  background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+  box-shadow: 0 5px 14px rgba(239, 68, 68, 0.38);
+}
+.btn-3d-danger:active {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2), inset 0 2px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Secondary Elevated White Button */
+.btn-3d-secondary {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow: 
+    0 1px 3px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  color: #1e293b;
+}
+.btn-3d-secondary:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+  box-shadow: 0 3px 6px rgba(15, 23, 42, 0.07);
+}
+.btn-3d-secondary:active {
+  box-shadow: inset 0 2px 3px rgba(15, 23, 42, 0.1) !important;
+}
+
+/* 3D Debossed Inset Groove / Recessed Wells */
+.groove-3d {
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 
+    inset 0 2px 4px rgba(15, 23, 42, 0.06),
+    inset 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* 3D Tactile Badges */
+.badge-3d {
+  border-radius: 9999px;
+  box-shadow: 
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+/* 3D Metallic Spherical Icon Pod */
+.sphere-3d {
+  border-radius: 14px;
+  box-shadow: 
+    0 4px 10px rgba(37, 99, 235, 0.22),
+    0 1px 2px rgba(15, 23, 42, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* 3D KPI Value Display */
+.kpi-value-3d {
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+/* High-Contrast Interactive Table Rows */
+.table-row-3d {
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.table-row-3d:hover {
+  background-color: rgba(241, 245, 249, 0.85);
+}
+
+/* Precision Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==========================================================================
+   NEO-BRUTALIST DESIGN SYSTEM (Strict Spec Implementation)
+   Colors: #ffe17c (Yellow), #171e19 (Charcoal), #b7c6c2 (Sage)
+   Borders: 2px solid black, 0-blur hard offset shadows
+   Fonts: Cabinet Grotesk (Headings) + Satoshi (Body)
+   ========================================================================== */
+
+.font-cabinet {
+  font-family: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-satoshi {
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* 32px x 32px radial dot pattern on #ffe17c yellow background */
+.bg-neo-yellow-dots {
+  background-color: #ffe17c;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.12) 2px, transparent 2px);
+  background-size: 32px 32px;
+}
+
+/* Text Stroke Effect (transparent fill with 2px black outline) */
+.text-stroke-brutal {
+  -webkit-text-stroke: 2px #000000;
+  color: transparent;
+}
+
+/* Hard Offset Shadows (0px blur radius) */
+.shadow-brutal-4 {
+  box-shadow: 4px 4px 0px 0px #000000;
+}
+
+.shadow-brutal-8 {
+  box-shadow: 8px 8px 0px 0px #000000;
+}
+
+.shadow-brutal-12 {
+  box-shadow: 12px 12px 0px 0px #000000;
+}
+
+/* Neo-Brutalist Push Button: Black background, white text, 8px hard shadow */
+.btn-neo-primary {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 12px;
+  box-shadow: 8px 8px 0px 0px #000000;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 700;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-neo-primary:hover {
+  transform: translate(4px, 4px);
+  box-shadow: 4px 4px 0px 0px #000000;
+}
+.btn-neo-primary:active {
+  transform: translate(8px, 8px);
+  box-shadow: 0px 0px 0px 0px #000000;
+}
+
+/* Neo-Brutalist Push Button: White background, black text, 4px hard shadow */
+.btn-neo-secondary {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0px 0px #000000;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 700;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-neo-secondary:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px 0px #000000;
+}
+.btn-neo-secondary:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0px 0px #000000;
+}
+
+/* Neo-Brutalist Push Button: Sage #b7c6c2 background, 4px hard shadow */
+.btn-neo-sage {
+  background-color: #b7c6c2;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0px 0px #000000;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 700;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-neo-sage:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px 0px #000000;
+}
+.btn-neo-sage:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0px 0px #000000;
+}
+
+/* Infinite Horizontal Brand Marquee */
+@keyframes brutalMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-brutal-marquee {
+  display: flex;
+  width: max-content;
+  animation: brutalMarquee 26s linear infinite;
+}
+.animate-brutal-marquee:hover {
+  animation-play-state: paused;
+}
+
