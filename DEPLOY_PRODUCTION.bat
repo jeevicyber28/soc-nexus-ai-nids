@@ -26,8 +26,14 @@ echo.
 
 :: 2. Find Python
 set "PYTHON_EXE="
-python --version >nul 2>&1
-if not errorlevel 1 set "PYTHON_EXE=python"
+if exist "%~dp0.venv\Scripts\python.exe" (
+    set "PYTHON_EXE=%~dp0.venv\Scripts\python.exe"
+) else if exist "%APPDATA%\uv\python\cpython-3.12.15-windows-x86_64-none\python.exe" (
+    set "PYTHON_EXE=%APPDATA%\uv\python\cpython-3.12.15-windows-x86_64-none\python.exe"
+) else (
+    python --version >nul 2>&1
+    if not errorlevel 1 set "PYTHON_EXE=python"
+)
 
 if not defined PYTHON_EXE (
     if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" (

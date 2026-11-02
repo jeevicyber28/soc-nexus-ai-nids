@@ -4,7 +4,7 @@ Write-Host "     ðŸ’¥ SOC-NEXUS ADVERSARY SIMULATION TOOLKIT (ATTACK MACHINE) ðŸ
 Write-Host "  Designed for College Project Demo: Real Attack & Defense Testing" -ForegroundColor White
 Write-Host "======================================================================" -ForegroundColor Cyan
 
-$default_ip = "10.20.28.251"
+$default_ip = "10.1.13.108"
 $target_ip = Read-Host "Enter SOC-Nexus Defender Laptop IP [Press Enter for default: $default_ip]"
 if ([string]::IsNullOrWhiteSpace($target_ip)) {
     $target_ip = $default_ip

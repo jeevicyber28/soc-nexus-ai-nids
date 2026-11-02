@@ -16,9 +16,15 @@ echo.
 echo [*] Locating Python runtime...
 set "PYTHON_EXE="
 
-python --version >nul 2>&1
-if not errorlevel 1 (
-    set "PYTHON_EXE=python"
+if exist "%~dp0.venv\Scripts\python.exe" (
+    set "PYTHON_EXE=%~dp0.venv\Scripts\python.exe"
+) else if exist "%APPDATA%\uv\python\cpython-3.12.15-windows-x86_64-none\python.exe" (
+    set "PYTHON_EXE=%APPDATA%\uv\python\cpython-3.12.15-windows-x86_64-none\python.exe"
+) else (
+    python --version >nul 2>&1
+    if not errorlevel 1 (
+        set "PYTHON_EXE=python"
+    )
 )
 
 if not defined PYTHON_EXE (
@@ -61,9 +67,14 @@ set "PATH=!PY_DIR!;!PY_DIR!Scripts;%PATH%"
 :: 2. Auto-detect Node.js (Optional)
 echo [*] Locating Node.js runtime...
 set "NODE_EXE="
-node --version >nul 2>&1
-if not errorlevel 1 (
-    set "NODE_EXE=node"
+if exist "%USERPROFILE%\nodejs\node.exe" (
+    set "NODE_EXE=%USERPROFILE%\nodejs\node.exe"
+    set "PATH=%USERPROFILE%\nodejs;%PATH%"
+) else (
+    node --version >nul 2>&1
+    if not errorlevel 1 (
+        set "NODE_EXE=node"
+    )
 )
 if not defined NODE_EXE (
     if exist "C:\Program Files\nodejs\node.exe" (

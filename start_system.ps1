@@ -8,7 +8,12 @@ Write-Host ""
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # 1. Locate Python
-$pythonCmd = (Get-Command python -ErrorAction SilentlyContinue)?.Source
+$venvPy = Join-Path $baseDir ".venv\Scripts\python.exe"
+if (Test-Path $venvPy) {
+    $pythonCmd = $venvPy
+} else {
+    $pythonCmd = (Get-Command python -ErrorAction SilentlyContinue)?.Source
+}
 if (-not $pythonCmd) {
     $candidates = @(
         "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe",
@@ -37,7 +42,13 @@ if (-not $pythonCmd) {
 Write-Host "[OK] Python detected: $pythonCmd" -ForegroundColor Green
 
 # 2. Check Node
-$nodeCmd = (Get-Command node -ErrorAction SilentlyContinue)?.Source
+$nodeUser = "$env:USERPROFILE\nodejs\node.exe"
+if (Test-Path $nodeUser) {
+    $nodeCmd = $nodeUser
+    $env:PATH = "$env:USERPROFILE\nodejs;$env:PATH"
+} else {
+    $nodeCmd = (Get-Command node -ErrorAction SilentlyContinue)?.Source
+}
 if (-not $nodeCmd -and (Test-Path "C:\Program Files\nodejs\node.exe")) {
     $nodeCmd = "C:\Program Files\nodejs\node.exe"
 }

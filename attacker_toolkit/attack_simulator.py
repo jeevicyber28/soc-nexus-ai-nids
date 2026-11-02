@@ -9,8 +9,8 @@ import urllib.error
 
 BANNER = """
 ======================================================================
-     💥 SOC-NEXUS ADVERSARY SIMULATION TOOLKIT (ATTACK MACHINE) 💥
-  Designed for College Project Demo: Real Attack & Defense Testing
+     [!] SOC-NEXUS ADVERSARY SIMULATION TOOLKIT (ATTACK MACHINE) [!]
+   Designed for College Project Demo: Real Attack & Defense Testing
 ======================================================================
 """
 
@@ -23,7 +23,7 @@ def get_my_ip():
         s.connect(("8.8.8.8", 80))
         ip = s.getsockname()[0]
     except Exception:
-        ip = "10.20.28.188"
+        ip = "10.1.31.200"
     finally:
         s.close()
     return ip
@@ -103,12 +103,12 @@ def full_killchain(target_ip, target_port=8000):
     time.sleep(1.5)
     c2_http_beacon(target_ip, target_port)
     print("=======================================================")
-    print("      🎉 FULL ATTACK CAMPAIGN DELIVERED TO DEFENDER!")
+    print("      [+] FULL ATTACK CAMPAIGN DELIVERED TO DEFENDER!")
     print("=======================================================\n")
 
 def main():
     print_banner()
-    default_ip = "10.20.28.251"
+    default_ip = "10.1.13.108"
     user_ip = input(f"Enter SOC-Nexus Defender Laptop IP [Press Enter for default: {default_ip}]: ").strip()
     target_ip = user_ip if user_ip else default_ip
     target_port = 8000
@@ -120,7 +120,7 @@ def main():
         print("  1. Launch DoS SYN Flood (Neptune Anomaly - Impact T1499)")
         print("  2. Launch Port Sweep Scan (Reconnaissance - Discovery T1046)")
         print("  3. Simulate Cobalt Strike C2 Beaconing (Command & Control T1071)")
-        print("  4. 🚀 RUN FULL KILLCHAIN (Stages 1 + 2 + 3 in sequence - Best for Demo!)")
+        print("  4. RUN FULL KILLCHAIN (Stages 1 + 2 + 3 in sequence - Best for Demo!)")
         print("  5. Change Target IP")
         print("  0. Exit")
 

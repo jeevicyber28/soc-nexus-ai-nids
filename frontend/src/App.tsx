@@ -54,6 +54,23 @@ export function App() {
   const popupTimerRef = useRef<any>(null);
   const lastAlertCountRef = useRef<number>(0);
   const isFirstLoadRef = useRef<boolean>(true);
+  const lastPopupTimeRef = useRef<number>(0);
+
+  // Clean throttled alert popup trigger (prevents startup spam & alert fatigue)
+  const triggerAttackAlert = (popupData: AttackPopupData) => {
+    const now = Date.now();
+    // 6-second cooldown so burst packets only play one crisp siren & popup
+    if (now - lastPopupTimeRef.current < 6000) {
+      return;
+    }
+    lastPopupTimeRef.current = now;
+    setActiveAttackPopup(popupData);
+    soundFx.playAlert();
+    if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    popupTimerRef.current = setTimeout(() => {
+      setActiveAttackPopup(null);
+    }, 12000); // 12 seconds auto-dismiss
+  };
 
   const [packets, setPackets] = useState<TrafficPacket[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -90,7 +107,7 @@ export function App() {
           // New alert detected from friend's attack or honeypot!
           lastAlertCountRef.current = a.length;
           const newestAlert = a[0];
-          setActiveAttackPopup({
+          triggerAttackAlert({
             id: newestAlert.id,
             title: newestAlert.title,
             attack_type: newestAlert.title,
@@ -101,11 +118,6 @@ export function App() {
             mitre_technique: newestAlert.techniqueId || 'T1499.002',
             severity: newestAlert.severity || 'Critical'
           });
-          soundFx.playAlert();
-          if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
-          popupTimerRef.current = setTimeout(() => {
-            setActiveAttackPopup(null);
-          }, 90000); // 90 seconds visibility
         }
       }
     });
@@ -133,8 +145,7 @@ export function App() {
       if (!isStreaming) return;
       setPackets((prev) => [pkt, ...prev.slice(0, 99)]);
       if (pkt.verdict === 'ATTACK') {
-        soundFx.playAlert();
-        setActiveAttackPopup({
+        triggerAttackAlert({
           id: pkt.id,
           title: pkt.attack_type,
           attack_type: pkt.attack_type,
@@ -145,10 +156,6 @@ export function App() {
           mitre_technique: pkt.mitre_technique,
           severity: pkt.severity
         });
-        if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
-        popupTimerRef.current = setTimeout(() => {
-          setActiveAttackPopup(null);
-        }, 90000);
       }
       setMetrics((prev) => ({
         ...prev,

@@ -187,7 +187,7 @@ class TrafficEngine:
             pass
         return extracted
 
-    def generate_packet(self, forced_attack: str = None) -> Dict[str, Any]:
+    def generate_packet(self, forced_attack: str = None, attacker_ip: str = None) -> Dict[str, Any]:
         """
         Emits the next network packet.
         Prioritizes REAL LIVE captured network packets from the computer's active Wi-Fi adapter.
@@ -199,7 +199,7 @@ class TrafficEngine:
 
         # 1. Handle explicit forced attack injection (for test bench / simulation button)
         if forced_attack is not None:
-            return self._generate_injected_attack(pkt_id, now_iso, forced_attack)
+            return self._generate_injected_attack(pkt_id, now_iso, forced_attack, attacker_ip)
 
         # 2. Check for newly opened user connections (e.g. User opened Google or College IP in Chrome)
         self._capture_active_sockets()
@@ -267,7 +267,7 @@ class TrafficEngine:
             "logged_in": 1 if service in ["http", "ssh"] else 0,
             "count": 4,
             "srv_count": 4,
-            "serror_rate": 0.0 if flag == "SF" else 0.95,
+            "serror_rate": 0.0,
             "same_srv_rate": 1.0,
             "diff_srv_rate": 0.0,
             "dst_host_count": 80,
@@ -276,8 +276,8 @@ class TrafficEngine:
             "dst_host_diff_srv_rate": 0.0,
             "dst_host_same_src_port_rate": 0.05,
             "dst_host_srv_diff_host_rate": 0.0,
-            "dst_host_serror_rate": 0.0 if flag == "SF" else 0.95,
-            "dst_host_srv_serror_rate": 0.0 if flag == "SF" else 0.95,
+            "dst_host_serror_rate": 0.0,
+            "dst_host_srv_serror_rate": 0.0,
             "dst_host_rerror_rate": 0.0
         }
 
@@ -315,10 +315,10 @@ class TrafficEngine:
 
         return record
 
-    def _generate_injected_attack(self, pkt_id: str, now_iso: str, attack_style: str) -> Dict[str, Any]:
+    def _generate_injected_attack(self, pkt_id: str, now_iso: str, attack_style: str, attacker_ip: str = None) -> Dict[str, Any]:
         """Handles on-demand attack injection requests for testing the AI defense"""
         threat_ips = ["185.220.101.17", "45.154.255.89", "194.26.29.112", "103.251.167.20"]
-        src_ip = random.choice(threat_ips)
+        src_ip = attacker_ip if attacker_ip else random.choice(threat_ips)
         dst_ip = self.local_ip
 
         if attack_style == "DoS":

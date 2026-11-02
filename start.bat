@@ -7,18 +7,24 @@ echo =========================================================================
 
 :: 1. Auto-Detect Python Executable
 set "PYTHON_EXE="
-where python >nul 2>&1
-if not errorlevel 1 (
-    set "PYTHON_EXE=python"
-) else if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" (
-    set "PYTHON_EXE=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
-) else if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (
-    set "PYTHON_EXE=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
-) else if exist "C:\Program Files\Python313\python.exe" (
-    set "PYTHON_EXE=C:\Program Files\Python313\python.exe"
+if exist "%~dp0.venv\Scripts\python.exe" (
+    set "PYTHON_EXE=%~dp0.venv\Scripts\python.exe"
+) else if exist "%APPDATA%\uv\python\cpython-3.12.15-windows-x86_64-none\python.exe" (
+    set "PYTHON_EXE=%APPDATA%\uv\python\cpython-3.12.15-windows-x86_64-none\python.exe"
 ) else (
-    where py >nul 2>&1
-    if not errorlevel 1 set "PYTHON_EXE=py"
+    where python >nul 2>&1
+    if not errorlevel 1 (
+        set "PYTHON_EXE=python"
+    ) else if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" (
+        set "PYTHON_EXE=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+    ) else if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (
+        set "PYTHON_EXE=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
+    ) else if exist "C:\Program Files\Python313\python.exe" (
+        set "PYTHON_EXE=C:\Program Files\Python313\python.exe"
+    ) else (
+        where py >nul 2>&1
+        if not errorlevel 1 set "PYTHON_EXE=py"
+    )
 )
 
 if not defined PYTHON_EXE (
@@ -29,9 +35,14 @@ if not defined PYTHON_EXE (
 
 :: 2. Auto-Detect Node Executable
 set "NODE_EXE=node"
-where node >nul 2>&1
-if errorlevel 1 (
-    if exist "C:\Program Files\nodejs\node.exe" set "NODE_EXE=C:\Program Files\nodejs\node.exe"
+if exist "%USERPROFILE%\nodejs\node.exe" (
+    set "NODE_EXE=%USERPROFILE%\nodejs\node.exe"
+    set "PATH=%USERPROFILE%\nodejs;%PATH%"
+) else (
+    where node >nul 2>&1
+    if errorlevel 1 (
+        if exist "C:\Program Files\nodejs\node.exe" set "NODE_EXE=C:\Program Files\nodejs\node.exe"
+    )
 )
 
 echo [*] Python Detected: !PYTHON_EXE!
