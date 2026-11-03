@@ -1,8 +1,16 @@
 # 🛡️ SOC NEXUS + AI-NIDS UNIFIED FUSION PLATFORM
 
-> **Autonomous Enterprise Security Operations Center (SOC) & Real-Time Machine Learning Network Intrusion Detection System (AI-NIDS)**
+> **Autonomous Enterprise Security Operations Center (SOC) & Real-Time Machine Learning Network Intrusion Detection System (AI-NIDS)**  
+> **Status:** ✅ Final Review Completed & Approved (CSE Cyber Security - Sri Shakthi Institute of Engineering and Technology)  
+> **Latest Release:** November 2026
 
 ---
+
+## 📚 Project Documentation & Guides
+All presentation slides, viva guides, and forensic walk-throughs are included in the [`docs/`](docs/) directory:
+- 📖 [Project Demo & Viva Tanglish Guide (PDF)](docs/SOC_Nexus_Project_Demo_Tanglish_Guide.pdf)
+- 🎓 [Faculty Demonstration Guide (PDF)](docs/SOC_Nexus_Faculty_Demo_Guide.pdf)
+- 📊 [Executive Presentation Deck (PDF)](docs/SOC_NEXUS_Presentation_FullPage_Landscape.pdf)
 
 ## 🌟 Executive Overview
 This application represents the complete merge of **SOC Nexus** and **AI-NIDS (NSL-KDD)** into a single cohesive, high-performance security suite. It features a modern, tactile **3D Enterprise Clean UI** (no dark eye-straining themes), real-time packet inspection, automated incident response playbooks, MITRE ATT&CK killchain mapping, and dual machine learning inference engines.
