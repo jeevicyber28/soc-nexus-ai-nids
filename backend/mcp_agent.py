@@ -1,3 +1,4 @@
+import ipaddress
 import os
 import sys
 import json
@@ -181,15 +182,22 @@ class MCPSecurityAgent:
             }
         }
 
-        # Check if local / private IP
-        if ip.startswith("192.168.") or ip.startswith("10.") or ip.startswith("172.16."):
+        # Check if local / private / loopback IP using full RFC 1918 & IPv6 detection
+        is_internal = False
+        try:
+            ip_obj = ipaddress.ip_address(ip.strip().strip("[]"))
+            is_internal = ip_obj.is_private or ip_obj.is_loopback
+        except ValueError:
+            pass
+
+        if is_internal:
             res = {
                 "ip": ip,
                 "verdict": "Internal Clean",
                 "risk_score": 5,
                 "classification": "Internal Corporate Subnet Host",
                 "country": "Local Intranet",
-                "asn": "RFC 1918 Private Address",
+                "asn": "RFC 1918 / Loopback Address",
                 "blacklist_hits": "0 / 68 Engines",
                 "latency_ms": round((time.time() - t0) * 1000, 2)
             }

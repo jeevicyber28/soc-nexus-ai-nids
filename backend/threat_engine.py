@@ -1,8 +1,33 @@
-import urllib.request
+import ipaddress
+import os
 import threading
 import time
-import ipaddress
-from typing import Dict, Any, Set
+import urllib.parse
+import urllib.request
+from typing import Any, Dict, Set
+
+
+def _extract_ip(raw_indicator: str) -> str:
+    """Normalize IPv4/IPv6 strings with optional [brackets] or :port without corrupting IPv6."""
+    cleaned = (raw_indicator or "").strip()
+    if not cleaned:
+        return ""
+    try:
+        return str(ipaddress.ip_address(cleaned.strip("[]")))
+    except ValueError:
+        pass
+    if cleaned.startswith("["):
+        parsed = urllib.parse.urlparse(f"//{cleaned}")
+        if parsed.hostname:
+            return parsed.hostname
+    if cleaned.count(":") == 1:
+        host_part = cleaned.split(":", 1)[0]
+        try:
+            return str(ipaddress.ip_address(host_part))
+        except ValueError:
+            return host_part
+    return cleaned
+
 
 class ThreatIntelligenceEngine:
     """
@@ -14,14 +39,15 @@ class ThreatIntelligenceEngine:
     """
 
     def __init__(self):
+        self._lock = threading.Lock()
         self.tor_exit_nodes: Set[str] = set()
         self.feodo_c2_ips: Set[str] = set()
         self.last_sync: str = "Initializing..."
         self.total_indicators: int = 0
-        
-        # Start background sync thread
-        self.sync_thread = threading.Thread(target=self._sync_feeds_loop, daemon=True)
-        self.sync_thread.start()
+
+        if os.getenv("SOC_NEXUS_OFFLINE") != "1":
+            self.sync_thread = threading.Thread(target=self._sync_feeds_loop, daemon=True)
+            self.sync_thread.start()
 
     def _sync_feeds_loop(self):
         """Periodically syncs live feeds from Abuse.ch and Tor Project"""
@@ -70,35 +96,35 @@ class ThreatIntelligenceEngine:
         except Exception:
             pass
 
-        if new_tor:
-            self.tor_exit_nodes = new_tor
-        if new_feodo:
-            self.feodo_c2_ips = new_feodo
-
-        self.total_indicators = len(self.tor_exit_nodes) + len(self.feodo_c2_ips)
-        self.last_sync = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+        with self._lock:
+            if new_tor:
+                self.tor_exit_nodes = new_tor
+            if new_feodo:
+                self.feodo_c2_ips = new_feodo
+            self.total_indicators = len(self.tor_exit_nodes) + len(self.feodo_c2_ips)
+            self.last_sync = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
 
     def lookup_ip(self, ip_str: str) -> Dict[str, Any]:
         """Performs real-time threat lookup against live feeds and network classifications"""
-        clean_ip = ip_str.strip().split(":")[0]
+        clean_ip = _extract_ip(ip_str)
+        if not clean_ip:
+            return {
+                "indicator": "",
+                "type": "Invalid",
+                "verdict": "Invalid",
+                "score": "0/72",
+                "confidence": 0,
+                "owner": "Unknown",
+                "country": "Unknown",
+                "asn": "N/A",
+                "threat_actor": "None",
+                "tags": ["invalid-indicator"],
+                "last_analysis": "Input validation"
+            }
 
-        # Check internal/private IPs
+        # Check loopback before private (Python ipaddress marks loopback as is_private)
         try:
             ip_obj = ipaddress.ip_address(clean_ip)
-            if ip_obj.is_private:
-                return {
-                    "indicator": clean_ip,
-                    "type": "Private IP (IPv4 RFC1918)",
-                    "verdict": "Internal Host",
-                    "score": "0/72 Clean (Local Subnet)",
-                    "confidence": 99,
-                    "owner": "Local Private Network / Internal LAN",
-                    "country": "Local",
-                    "asn": "Private",
-                    "threat_actor": "None (Trusted Internal Node)",
-                    "tags": ["rfc1918", "internal-subnet", "local-host"],
-                    "last_analysis": "Live Network Check"
-                }
             if ip_obj.is_loopback:
                 return {
                     "indicator": clean_ip,
@@ -113,11 +139,29 @@ class ThreatIntelligenceEngine:
                     "tags": ["loopback"],
                     "last_analysis": "Live Network Check"
                 }
+            if ip_obj.is_private:
+                return {
+                    "indicator": clean_ip,
+                    "type": "Private IP (IPv4 RFC1918)" if ip_obj.version == 4 else "Private IPv6",
+                    "verdict": "Internal Host",
+                    "score": "0/72 Clean (Local Subnet)",
+                    "confidence": 99,
+                    "owner": "Local Private Network / Internal LAN",
+                    "country": "Local",
+                    "asn": "Private",
+                    "threat_actor": "None (Trusted Internal Node)",
+                    "tags": ["rfc1918", "internal-subnet", "local-host"],
+                    "last_analysis": "Live Network Check"
+                }
         except Exception:
             pass
 
+        with self._lock:
+            is_feodo = clean_ip in self.feodo_c2_ips
+            is_tor = clean_ip in self.tor_exit_nodes
+
         # Check real Feodo Tracker Botnet/Ransomware C2 list
-        if clean_ip in self.feodo_c2_ips:
+        if is_feodo:
             return {
                 "indicator": clean_ip,
                 "type": "IPv4 Malicious C2",
@@ -133,7 +177,7 @@ class ThreatIntelligenceEngine:
             }
 
         # Check real Tor Exit Node list
-        if clean_ip in self.tor_exit_nodes:
+        if is_tor:
             return {
                 "indicator": clean_ip,
                 "type": "Tor Anonymity Node",

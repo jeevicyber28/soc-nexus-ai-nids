@@ -1,10 +1,13 @@
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
 import copy
+import getpass
 import os
-import socket
 import platform
 import psutil
+import socket
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+ALLOWED_ALERT_STATUSES = {"Open", "Investigating", "Contained", "Resolved", "Closed"}
 
 class SOCState:
     def __init__(self):
@@ -287,12 +290,15 @@ class SOCState:
         alert = copy.deepcopy(alert_data)
         alert["id"] = new_id
         alert["timestamp"] = datetime.now(timezone.utc).isoformat()
-        if "status" not in alert:
-            alert["status"] = "Open"
+        alert.setdefault("severity", "Medium")
+        alert.setdefault("status", "Open")
+        alert.setdefault("title", "Security Alert")
         self.alerts.insert(0, alert)
         return alert
 
     def update_alert_status(self, alert_id: int, new_status: str, analyst: str = "SOC Analyst") -> Optional[Dict[str, Any]]:
+        if new_status not in ALLOWED_ALERT_STATUSES:
+            raise ValueError(f"Invalid alert status '{new_status}'.")
         for a in self.alerts:
             if a["id"] == alert_id:
                 old = a["status"]
@@ -395,6 +401,11 @@ class SOCState:
         isolation = self.host_isolation_state.get(hostname, "Normal (Unrestricted)")
         is_isolated = "Quarantined" in isolation
 
+        try:
+            active_user = os.getlogin()
+        except OSError:
+            active_user = getpass.getuser()
+
         return [
             {
                 "hostname": hostname,
@@ -404,7 +415,7 @@ class SOCState:
                 "risk": "Low",
                 "agent": "SOC-Nexus Native Host Sensor (Active)",
                 "last_seen": "Live (Real Telemetry)",
-                "active_user": os.getlogin() if hasattr(os, 'getlogin') else "jeevi",
+                "active_user": active_user,
                 "isolation_state": isolation,
                 "processes": procs
             },

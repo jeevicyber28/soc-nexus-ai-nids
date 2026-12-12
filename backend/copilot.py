@@ -19,7 +19,10 @@ class SOCCopilot:
         self.gemini_api_key = os.environ.get("GEMINI_API_KEY", saved_key).strip()
 
     def set_api_key(self, key: str):
-        self.gemini_api_key = key.strip()
+        cleaned = (key or "").strip()
+        if not cleaned:
+            raise ValueError("API key cannot be empty.")
+        self.gemini_api_key = cleaned
         key_file = os.path.join(os.path.dirname(__file__), ".gemini_api_key")
         try:
             with open(key_file, "w", encoding="utf-8") as f:
@@ -79,7 +82,12 @@ class SOCCopilot:
         return None
 
     def answer(self, prompt: str) -> Dict[str, Any]:
-        p = prompt.strip().lower()
+        p = (prompt or "").strip().lower()
+        if not p:
+            return {
+                "response": "Please enter a security question, IOC, or incident prompt to analyze.",
+                "engine": "Input Validation",
+            }
 
         # 1. Try real Gemini Generative AI if key is set
         gemini_result = self.call_gemini(prompt)

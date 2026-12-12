@@ -9,7 +9,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Quer
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # Add current directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -78,7 +78,7 @@ class AlertStatusUpdate(BaseModel):
 
 class AttackBurstRequest(BaseModel):
     attack_type: str = "DoS"
-    packet_count: int = 10
+    packet_count: int = Field(default=10, ge=1, le=200)
     attacker_ip: Optional[str] = None
 
 # ----------------- BACKGROUND TRAFFIC GENERATOR -----------------
@@ -177,7 +177,10 @@ def create_alert(alert: Dict[str, Any]):
 
 @app.patch("/api/alerts/{alert_id}/status")
 def patch_alert_status(alert_id: int, body: AlertStatusUpdate):
-    updated = soc_state.update_alert_status(alert_id, body.status, body.analyst)
+    try:
+        updated = soc_state.update_alert_status(alert_id, body.status, body.analyst)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     if not updated:
         raise HTTPException(status_code=404, detail="Alert not found")
     return updated
@@ -321,7 +324,10 @@ class GeminiKeyRequest(BaseModel):
 @app.post("/api/copilot/key")
 def set_copilot_key(req: GeminiKeyRequest):
     """Sets Google Gemini API key dynamically for 100% real LLM inference"""
-    soc_copilot.set_api_key(req.api_key)
+    try:
+        soc_copilot.set_api_key(req.api_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     return {"status": "success", "message": "Gemini API key configured successfully", "has_key": True}
 
 @app.get("/api/copilot/status")
@@ -387,13 +393,21 @@ def call_mcp_tool(req: MCPToolCallRequest):
     elif name == "inspect_packet_ml":
         return mcp_agent.tool_inspect_packet_ml(args)
     elif name == "wazuh_siem_analyzer":
-        return mcp_agent.tool_wazuh_siem_analyzer(int(args.get("rule_id", 100150)), args.get("agent_name", "WIN-CLIENT-01"))
+        try:
+            rule_id = int(args.get("rule_id", 100150))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Invalid integer parameter: rule_id")
+        return mcp_agent.tool_wazuh_siem_analyzer(rule_id, args.get("agent_name", "WIN-CLIENT-01"))
     elif name == "mitre_attack_lookup":
         return mcp_agent.tool_mitre_mapping(args.get("technique_id", "T1499.002"))
     elif name == "isolate_compromised_endpoint":
         return mcp_agent.tool_isolate_endpoint(args.get("hostname", "WIN-CLIENT-01"), args.get("reason", "MCP Tool Call"))
     elif name == "generate_forensic_incident_report":
-        return mcp_agent.tool_generate_incident_report(int(args.get("alert_id", 1024)))
+        try:
+            alert_id = int(args.get("alert_id", 1024))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Invalid integer parameter: alert_id")
+        return mcp_agent.tool_generate_incident_report(alert_id)
     else:
         raise HTTPException(status_code=400, detail=f"Unknown MCP tool '{name}'")
 
@@ -548,15 +562,20 @@ if os.path.exists(dist_dir):
     async def serve_spa(full_path: str):
         if full_path.startswith("api/") or full_path.startswith("ws/"):
             raise HTTPException(status_code=404, detail="Not Found")
-        
-        target_file = os.path.join(dist_dir, full_path)
-        if full_path and os.path.exists(target_file) and os.path.isfile(target_file):
+
+        dist_real = os.path.realpath(dist_dir)
+        target_file = os.path.realpath(os.path.join(dist_real, full_path))
+        if (
+            full_path
+            and target_file.startswith(dist_real + os.sep)
+            and os.path.isfile(target_file)
+        ):
             return FileResponse(target_file)
-        
-        index_file = os.path.join(dist_dir, "index.html")
-        if os.path.exists(index_file):
+
+        index_file = os.path.join(dist_real, "index.html")
+        if os.path.isfile(index_file):
             return FileResponse(index_file)
-        
+
         raise HTTPException(status_code=404, detail="Frontend dist not found")
 
 if __name__ == "__main__":

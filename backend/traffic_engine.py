@@ -401,6 +401,8 @@ class TrafficEngine:
         }
 
         self.traffic_history.insert(0, record)
+        if len(self.traffic_history) > 600:
+            self.traffic_history.pop()
         return record
 
     def get_hardware_network_status(self) -> Dict[str, Any]:
@@ -425,6 +427,7 @@ class TrafficEngine:
         }
 
     def get_history(self, limit: int = 100, prediction: str = None, protocol: str = None, search: str = None) -> List[Dict[str, Any]]:
+        safe_limit = max(1, min(int(limit), 600))
         results = self.traffic_history
         if prediction:
             results = [p for p in results if p.get("verdict", "").upper() == prediction.upper()]
@@ -443,7 +446,8 @@ class TrafficEngine:
             ]
 
         formatted = []
-        for idx, p in enumerate(results[:limit]):
+        for idx, p in enumerate(results[:safe_limit]):
+            conf = float(p.get("confidence") or 0.0)
             formatted.append({
                 "id": idx + 1,
                 "timestamp": p["timestamp"],
@@ -456,7 +460,7 @@ class TrafficEngine:
                 "process": p.get("process", "System"),
                 "prediction": p["verdict"],
                 "attack_type": p["attack_type"],
-                "confidence": round(p["confidence"] / 100.0 if p["confidence"] > 1 else p["confidence"], 4),
+                "confidence": round(conf / 100.0 if conf > 1 else conf, 4),
                 "model_name": p.get("model_used", "RandomForest (Best)"),
                 "severity": p.get("severity", "LOW").upper(),
                 "capture_source": p.get("capture_source", "Live Hardware Adapter")
@@ -510,7 +514,8 @@ class TrafficEngine:
         Can be opened directly in Wireshark or parsed with tshark.
         """
         import io
-        packets_to_export = self.traffic_history[:limit]
+        safe_limit = max(1, min(int(limit), 600))
+        packets_to_export = self.traffic_history[:safe_limit]
         if not packets_to_export:
             packets_to_export = [{
                 "src_ip": "185.220.101.17", "dst_ip": self.local_ip,
