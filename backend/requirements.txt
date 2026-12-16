@@ -1,0 +1,9 @@
+fastapi==0.115.6
+pydantic==2.10.6
+uvicorn==0.55.0
+starlette==1.10.0
+psutil==7.2.2
+scikit-learn==1.9.1
+pandas==2.3.3
+joblib==1.6.0
+pytest==9.2.0
