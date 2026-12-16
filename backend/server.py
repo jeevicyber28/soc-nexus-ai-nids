@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, Header, WebSocket, WebSocketDisconnect, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +19,7 @@ from traffic_engine import traffic_engine
 from soc_state import soc_state
 from copilot import soc_copilot
 from mcp_agent import mcp_agent
+from auth import get_allowed_origins, is_authorized_request
 from threat_engine import threat_engine
 
 app = FastAPI(
@@ -27,14 +28,22 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# Enable CORS for all local development ports (Vite 5173, 3000, 8000, etc.)
+# Restrict CORS origins via SOC_NEXUS_ALLOWED_ORIGINS (defaults to local Vite/dev ports)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def require_api_auth(
+    authorization: Optional[str] = Header(default=None),
+    x_api_key: Optional[str] = Header(default=None),
+) -> None:
+    if not is_authorized_request(authorization=authorization, x_api_key=x_api_key):
+        raise HTTPException(status_code=401, detail="Invalid or missing API token.")
 
 # Connected WebSocket clients set
 active_websockets: List[WebSocket] = []
@@ -194,7 +203,7 @@ def get_endpoints():
 def get_incidents():
     return soc_state.incidents
 
-@app.post("/api/responses/approve")
+@app.post("/api/responses/approve", dependencies=[Depends(require_api_auth)])
 def approve_response(req: ResponseApproval):
     result = soc_state.execute_response_playbook(
         action=req.action,
@@ -321,7 +330,7 @@ def copilot_chat(query: CopilotQuery):
 class GeminiKeyRequest(BaseModel):
     api_key: str
 
-@app.post("/api/copilot/key")
+@app.post("/api/copilot/key", dependencies=[Depends(require_api_auth)])
 def set_copilot_key(req: GeminiKeyRequest):
     """Sets Google Gemini API key dynamically for 100% real LLM inference"""
     try:
@@ -383,7 +392,7 @@ class MCPToolCallRequest(BaseModel):
     name: str
     arguments: Dict[str, Any] = {}
 
-@app.post("/api/mcp/call")
+@app.post("/api/mcp/call", dependencies=[Depends(require_api_auth)])
 def call_mcp_tool(req: MCPToolCallRequest):
     """Executes an MCP Tool dynamically"""
     name = req.name
