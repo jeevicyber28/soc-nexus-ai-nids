@@ -34,6 +34,10 @@ def test_threat_engine_preserves_ipv6_and_handles_invalid_inputs():
     empty = engine.lookup_ip("   ")
     assert empty["verdict"] == "Invalid"
 
+    malformed_bracket = engine.lookup_ip("[::1")
+    assert malformed_bracket["verdict"] == "Invalid"
+    assert engine.lookup_ip("[bad:ip]")["verdict"] == "Invalid"
+
 
 def test_mcp_agent_recognizes_full_rfc1918_and_loopback_ranges():
     agent = MCPSecurityAgent()
