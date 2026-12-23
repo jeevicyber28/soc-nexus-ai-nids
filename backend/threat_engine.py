@@ -12,14 +12,21 @@ def _extract_ip(raw_indicator: str) -> str:
     cleaned = (raw_indicator or "").strip()
     if not cleaned:
         return ""
+    if cleaned.startswith("["):
+        if "]" not in cleaned:
+            return ""
+        try:
+            parsed = urllib.parse.urlparse(f"//{cleaned}")
+            if parsed.hostname:
+                return parsed.hostname
+        except ValueError:
+            return ""
+    if "]" in cleaned:
+        return ""
     try:
-        return str(ipaddress.ip_address(cleaned.strip("[]")))
+        return str(ipaddress.ip_address(cleaned))
     except ValueError:
         pass
-    if cleaned.startswith("["):
-        parsed = urllib.parse.urlparse(f"//{cleaned}")
-        if parsed.hostname:
-            return parsed.hostname
     if cleaned.count(":") == 1:
         host_part = cleaned.split(":", 1)[0]
         try:
@@ -74,7 +81,10 @@ class ThreatIntelligenceEngine:
                 for line in data.splitlines():
                     ip = line.strip()
                     if ip and not ip.startswith("#"):
-                        new_tor.add(ip)
+                        try:
+                            new_tor.add(str(ipaddress.ip_address(ip)))
+                        except ValueError:
+                            continue
         except Exception:
             pass
 
@@ -92,7 +102,10 @@ class ThreatIntelligenceEngine:
                         if len(parts) > 1:
                             c2_ip = parts[1].replace('"', '').strip()
                             if c2_ip:
-                                new_feodo.add(c2_ip)
+                                try:
+                                    new_feodo.add(str(ipaddress.ip_address(c2_ip)))
+                                except ValueError:
+                                    continue
         except Exception:
             pass
 
